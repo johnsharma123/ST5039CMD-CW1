@@ -1,0 +1,14 @@
+$ ls -l /proc/316/exe   # the validator is a distinct executable image
+lrwxrwxrwx 1 root root 0 Jul 25 16:50 /proc/316/exe -> /root/cw1/Task1/backend
+
+$ grep -E 'Uid|Gid|CapEff|NoNewPrivs|VmLck' /proc/316/status
+Uid:	999	999	999	999
+Gid:	987	987	987	987
+Groups:	 
+VmLck:	       8 kB
+CapPrm:	0000000000000000
+CapEff:	0000000000000000
+NoNewPrivs:	1
+
+VmLck is non-zero: the credential table is pinned in RAM and cannot be
+written to a swap device.

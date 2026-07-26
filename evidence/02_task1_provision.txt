@@ -1,0 +1,19 @@
+$ sudo make setup
+./mkcred /etc/authsvc/authdb alice:Str0ng\!Passw0rd bob:correct-horse-battery
+provisioned 'alice' (salt 6db4e2417d3fb66153eabd817ac8a6f5)
+provisioned 'bob' (salt 51d85369f4de41f8429d5a7b8472dcbc)
+credential store written to /etc/authsvc/authdb (mode 0600, owner root)
+-rw------- 1 root root 346 Jul 25 16:50 /etc/authsvc/authdb
+
+$ ls -l /etc/authsvc/authdb
+-rw------- 1 root root 346 Jul 25 16:50 /etc/authsvc/authdb
+
+$ id authsvc ; id authclient
+uid=999(authsvc) gid=987(authsvc) groups=987(authsvc)
+uid=997(authclient) gid=986(authclient) groups=986(authclient)
+
+$ sudo head -4 /etc/authsvc/authdb   # no plaintext is stored
+# authsvc credential store - mode 0600, owner root
+# format: username:salt(hex):sha256-iterated-digest(hex)
+# key derivation: 150000 rounds
+alice:6db4e2417d3fb66153eabd817ac8a6f5:b76f2834cc8530249b461d8329787eb128b6b07952b71acbf52a2ba6d8a0fe21

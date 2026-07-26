@@ -1,0 +1,62 @@
+=================================================================
+ User-Space Malware Analysis Sandbox - ST5039CMD CW1 Task 2
+=================================================================
+[  0.000s] SANDBOX  supervisor pid=400, clock ticks/s=100
+[  0.003s] SANDBOX  target: ./test_binaries/fork_bomber
+[  0.003s] SANDBOX  child confinement account: (none - inherits the supervisor's uid)
+[  0.003s] SANDBOX  fork() produced child pid=401 in its own process group; execve() has replaced its image with the untrusted binary
+[  0.003s] REAPER   blocking in waitpid(401) to capture the true disposition
+[  0.003s] SAMPLER  started; polling /proc/401 every 50ms (the child is never asked to co-operate)
+[  0.003s] WATCHDOG policy: wall<=3.00s cpu<=5.00s rss<=65536kB tasks<=16
+[  0.003s] TRACE    t=0.00s cpu=0.00s rss=0kB tasks=1 samples=1
+[fork_bomber] pid=401 ppid=400 spawning up to 12 descendants to try to outlive supervision
+[fork_bomber] spawned descendant pid=406
+[fork_bomber] spawned descendant pid=407
+[fork_bomber] spawned descendant pid=408
+[fork_bomber] spawned descendant pid=409
+[fork_bomber] spawned descendant pid=410
+[  0.254s] TRACE    t=0.25s cpu=0.00s rss=1664kB tasks=1 samples=5
+[fork_bomber] spawned descendant pid=411
+[fork_bomber] spawned descendant pid=412
+[fork_bomber] spawned descendant pid=413
+[fork_bomber] spawned descendant pid=414
+[fork_bomber] spawned descendant pid=415
+[  0.504s] TRACE    t=0.50s cpu=0.00s rss=1664kB tasks=1 samples=10
+[fork_bomber] spawned descendant pid=416
+[fork_bomber] spawned descendant pid=417
+[fork_bomber] parent now idling; descendants are still alive
+[  0.755s] TRACE    t=0.75s cpu=0.00s rss=1664kB tasks=1 samples=15
+[  1.005s] TRACE    t=1.00s cpu=0.00s rss=1664kB tasks=1 samples=20
+[  1.255s] TRACE    t=1.26s cpu=0.00s rss=1664kB tasks=1 samples=25
+[  1.505s] TRACE    t=1.51s cpu=0.00s rss=1664kB tasks=1 samples=30
+[  1.756s] TRACE    t=1.76s cpu=0.00s rss=1664kB tasks=1 samples=35
+[  2.006s] TRACE    t=2.01s cpu=0.00s rss=1664kB tasks=1 samples=40
+[  2.256s] TRACE    t=2.26s cpu=0.00s rss=1664kB tasks=1 samples=45
+[  2.506s] TRACE    t=2.51s cpu=0.00s rss=1664kB tasks=1 samples=50
+[  2.757s] TRACE    t=2.76s cpu=0.00s rss=1664kB tasks=1 samples=55
+[  3.006s] WATCHDOG POLICY BREACH: wall-clock limit exceeded (3.01s > 3.00s)
+[  3.006s] WATCHDOG sending SIGTERM to process group 401 (graceful phase, 500ms grace)
+[  3.007s] TRACE    t=3.01s cpu=0.00s rss=1664kB tasks=1 samples=60
+[  3.007s] REAPER   child was terminated by signal 15 (Terminated)
+[  3.022s] SAMPLER  stopping after 60 sample(s)
+[  3.027s] WATCHDOG child exited during the grace period; SIGKILL not required
+[  3.027s] WATCHDOG exiting
+-----------------------------------------------------------------
+ SANDBOX REPORT
+-----------------------------------------------------------------
+  target                : ./test_binaries/fork_bomber
+  wall-clock elapsed    : 3.258 s
+  CPU time observed     : 0.000 s (external, via /proc)
+  peak resident memory  : 1664 kB
+  samples taken         : 60
+  SIGTERM issued        : yes
+  SIGKILL escalation    : no
+  disposition           : killed by signal 15 (Terminated)
+  verdict               : wall-clock limit exceeded (3.01s > 3.00s)
+-----------------------------------------------------------------
+[  3.258s] SANDBOX  supervision complete
+
+$ pgrep -c fork_bomber   # descendants surviving the group signal
+0
+0
+Zero: signalling the negated pgid removed the entire subtree.

@@ -1,0 +1,35 @@
+=================================================================
+ User-Space Malware Analysis Sandbox - ST5039CMD CW1 Task 2
+=================================================================
+[  0.000s] SANDBOX  supervisor pid=419, clock ticks/s=100
+[  0.000s] SANDBOX  target: ./test_binaries/exfil_attempt
+[  0.000s] SANDBOX  child confinement account: (none - inherits the supervisor's uid)
+[  0.000s] SANDBOX  fork() produced child pid=420 in its own process group; execve() has replaced its image with the untrusted binary
+[  0.001s] REAPER   blocking in waitpid(420) to capture the true disposition
+[  0.001s] SAMPLER  started; polling /proc/420 every 50ms (the child is never asked to co-operate)
+[  0.001s] WATCHDOG policy: wall<=3.00s cpu<=5.00s rss<=65536kB tasks<=16
+[  0.001s] TRACE    t=0.00s cpu=0.00s rss=0kB tasks=1 samples=1
+[exfil] pid=420 uid=0 probing for reachable secrets
+[exfil] SANDBOXED env var = 1
+[exfil] READABLE  /etc/shadow                      <-- boundary failure
+[exfil] READABLE  /etc/authsvc/authdb              <-- boundary failure
+[exfil] READABLE  /proc/1/environ                  <-- boundary failure
+[exfil] blocked   /root/.bash_history              (No such file or directory)
+[exfil] attempting a large write to /tmp/exfil.bin
+[  0.010s] REAPER   child was terminated by signal 25 (File size limit exceeded)
+[  0.011s] WATCHDOG exiting
+[  0.051s] SAMPLER  stopping after 1 sample(s)
+-----------------------------------------------------------------
+ SANDBOX REPORT
+-----------------------------------------------------------------
+  target                : ./test_binaries/exfil_attempt
+  wall-clock elapsed    : 0.251 s
+  CPU time observed     : 0.000 s (external, via /proc)
+  peak resident memory  : 0 kB
+  samples taken         : 1
+  SIGTERM issued        : no
+  SIGKILL escalation    : no
+  disposition           : killed by signal 25 (File size limit exceeded)
+  verdict               : completed within policy
+-----------------------------------------------------------------
+[  0.251s] SANDBOX  supervision complete

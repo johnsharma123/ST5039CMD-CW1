@@ -1,0 +1,18 @@
+$ strace -f -e trace=execve,setgroups,setresgid,setresuid,openat \
+        -o - ./frontend --user alice --pass '...'   (filtered)
+
+execve("./frontend", ["./frontend", "--user", "alice", "--pass", "Str0ng!Passw0rd"], 0x7ffd9a8c4fd8 /* 22 vars */) = 0
+[pid   314] execve("./backend", ["./backend", "--peer-exe", "/root/cw1/Task1/frontend", "--socket", "/run/authsvc/auth.sock", "--oneshot"], 0x7fff1e0c6f80 /* 1 var */[16:50:30.186] FRONTEND[pid=313 uid=0 euid=0] INFO  fork() produced child pid=314; it will execve(./backend)
+[pid   313] setgroups(1, [986])         = 0
+[pid   313] setresgid(986, 986, 986)    = 0
+[pid   313] setresuid(997, 997, 997)    = 0
+[pid   313] setresuid(0, 0, 0)          = -1 EPERM (Operation not permitted)
+[16:50:30.193] FRONTEND[pid=313 uid=997 euid=997] PROOF frontend dropped to uid=997 permanently; setresuid(0,0,0) now fails with Operation not permitted
+[pid   314] prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) = 0
+[16:50:30.210] BACKEND[pid=314 uid=0 euid=0] INFO  PR_SET_NO_NEW_PRIVS set - execve can never raise privilege from here on
+[pid   314] setgroups(0, NULL)          = 0
+[pid   314] setresgid(987, 987, 987)    = 0
+[pid   314] setresuid(999, 999, 999)    = 0
+[16:50:30.211] BACKEND[pid=314 uid=999 euid=999] INFO  setresuid(999,999,999) applied - real, effective and saved uids are now identical
+[pid   314] setresuid(0, 0, 0)          = -1 EPERM (Operation not permitted)
+[16:50:30.217] BACKEND[pid=314 uid=999 euid=999] PROOF setresuid(0,0,0) refused with errno=1 (Operation not permitted) - the saved-set uid no longer contains 0

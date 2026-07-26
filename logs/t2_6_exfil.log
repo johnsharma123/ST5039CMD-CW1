@@ -1,0 +1,11 @@
+[  0.000s] SANDBOX  supervisor pid=285, clock ticks/s=100
+[  0.000s] SANDBOX  target: ./test_binaries/exfil_attempt
+[  0.000s] SANDBOX  fork() produced child pid=287 in its own process group; execve() has replaced its image with the untrusted binary
+[  0.000s] REAPER   blocking in waitpid(287) to capture the true disposition
+[  0.000s] SAMPLER  started; polling /proc/287 every 50ms (the child is never asked to co-operate)
+[  0.000s] WATCHDOG policy: wall<=4.00s cpu<=5.00s rss<=65536kB tasks<=16
+[  0.001s] TRACE    t=0.00s cpu=0.00s rss=640kB tasks=1 samples=1
+[  0.009s] REAPER   child was terminated by signal 25 (File size limit exceeded)
+[  0.011s] WATCHDOG exiting
+[  0.051s] SAMPLER  stopping after 1 sample(s)
+[  0.251s] SANDBOX  supervision complete

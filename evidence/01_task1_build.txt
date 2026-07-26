@@ -1,0 +1,7 @@
+$ cd Task1 && make clean && make all
+gcc -std=gnu11 -O2 -Wall -Wextra -Wshadow -Wformat=2 -fstack-protector-strong -D_FORTIFY_SOURCE=2 -o frontend frontend.c sha256.c -lrt
+gcc -std=gnu11 -O2 -Wall -Wextra -Wshadow -Wformat=2 -fstack-protector-strong -D_FORTIFY_SOURCE=2 -o backend backend.c sha256.c -lrt
+gcc -std=gnu11 -O2 -Wall -Wextra -Wshadow -Wformat=2 -fstack-protector-strong -D_FORTIFY_SOURCE=2 -o attacker attacker.c -lrt
+gcc -std=gnu11 -O2 -Wall -Wextra -Wshadow -Wformat=2 -fstack-protector-strong -D_FORTIFY_SOURCE=2 -o mkcred mkcred.c sha256.c
+
+Compiler warnings: none (built with -Wall -Wextra -Wshadow -Wformat=2)

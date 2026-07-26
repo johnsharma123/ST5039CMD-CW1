@@ -1,0 +1,45 @@
+==============================================================
+ Privilege-Separated Authentication Service - FRONTEND
+ ST5039CMD CW1 Task 1
+==============================================================
+[16:50:29.006] FRONTEND[pid=290 uid=0 euid=0] INFO  this image is /root/cw1/Task1/frontend
+[16:50:29.007] FRONTEND[pid=290 uid=0 euid=0] INFO  fork() produced child pid=291; it will execve(./backend)
+[16:50:29.007] FRONTEND[pid=290 uid=0 euid=0] PROOF segment /dev/shm/authsvc.290 -> uid=997 gid=987 mode=0660 (reachable by exactly two accounts)
+[16:50:29.007] FRONTEND[pid=290 uid=0 euid=0] INFO  secret segment /authsvc.290 mapped at 0x7867c2c38000 and locked into RAM
+[16:50:29.007] FRONTEND[pid=290 uid=997 euid=997] PROOF frontend dropped to uid=997 permanently; setresuid(0,0,0) now fails with Operation not permitted
+Username: alice
+Password: (supplied non-interactively)
+[16:50:29.007] FRONTEND[pid=290 uid=997 euid=997] INFO  secret of 15 byte(s) placed in shared segment; it is never written to the socket
+[16:50:29.007] FRONTEND[pid=290 uid=997 euid=997] TEST  sending OP_DUMPDB (4) to test refusal of unimplemented operations
+[16:50:29.007] BACKEND[pid=291 uid=0 euid=0] INFO  started; argv[0]=./backend, launching process is pid=290
+[16:50:29.007] BACKEND[pid=291 uid=0 euid=0] INFO  stage 1 ok: euid=0, privileged startup confirmed
+[16:50:29.007] BACKEND[pid=291 uid=0 euid=0] INFO  credential table locked into RAM (5120 bytes, no swap)
+[16:50:29.007] BACKEND[pid=291 uid=0 euid=0] INFO  loaded 2 credential record(s) while euid=0
+[16:50:29.007] BACKEND[pid=291 uid=0 euid=0] INFO  listening on /run/authsvc/auth.sock (owner=authsvc gid=986 mode=0660)
+[16:50:29.007] BACKEND[pid=291 uid=0 euid=0] INFO  PR_SET_NO_NEW_PRIVS set - execve can never raise privilege from here on
+[16:50:29.008] BACKEND[pid=291 uid=999 euid=999] INFO  setresuid(999,999,999) applied - real, effective and saved uids are now identical
+[16:50:29.008] BACKEND[pid=291 uid=999 euid=999] PROOF getuid()=geteuid()=999 as intended
+[16:50:29.008] BACKEND[pid=291 uid=999 euid=999] PROOF /proc/self/status -> Uid:	999	999	999	999
+[16:50:29.008] BACKEND[pid=291 uid=999 euid=999] PROOF /proc/self/status -> Gid:	987	987	987	987
+[16:50:29.008] BACKEND[pid=291 uid=999 euid=999] PROOF /proc/self/status -> Groups:	 
+[16:50:29.008] BACKEND[pid=291 uid=999 euid=999] PROOF /proc/self/status -> CapPrm:	0000000000000000
+[16:50:29.008] BACKEND[pid=291 uid=999 euid=999] PROOF /proc/self/status -> CapEff:	0000000000000000
+[16:50:29.008] BACKEND[pid=291 uid=999 euid=999] PROOF /proc/self/status -> NoNewPrivs:	1
+[16:50:29.008] BACKEND[pid=291 uid=999 euid=999] PROOF setresuid(0,0,0) refused with errno=1 (Operation not permitted) - the saved-set uid no longer contains 0
+[16:50:29.008] BACKEND[pid=291 uid=999 euid=999] PROOF open(/etc/authsvc/authdb) refused with errno=13 (Permission denied)
+[16:50:29.008] BACKEND[pid=291 uid=999 euid=999] INFO  privilege drop verified; entering service loop unprivileged
+[16:50:29.057] FRONTEND[pid=290 uid=997 euid=997] INFO  connected to validator over /run/authsvc/auth.sock
+[16:50:29.057] BACKEND[pid=291 uid=999 euid=999] INFO  peer credentials from kernel: pid=290 uid=997 gid=986
+[16:50:29.057] BACKEND[pid=291 uid=999 euid=999] INFO  tier 1 passed: peer uid 997 matches sanctioned client
+[16:50:29.057] BACKEND[pid=291 uid=999 euid=999] INFO  tier 2 passed: peer pid 290 is the launching process
+[16:50:29.057] BACKEND[pid=291 uid=999 euid=999] INFO  tier 3 unavailable: readlink(/proc/290/exe) gave 'Permission denied' - the validator lacks CAP_SYS_PTRACE after dropping, so image verification is skipped by design
+[16:50:29.057] BACKEND[pid=291 uid=999 euid=999] DENY  opcode 4 refused - this service only validates
+[16:50:29.057] BACKEND[pid=291 uid=999 euid=999] INFO  --oneshot: request served, shutting down
+--------------------------------------------------------------
+  Validator verdict : UNSUPPORTED_OPCODE
+  Detail            : only OP_VALIDATE is implemented
+  Served by uid     : 999 (euid 999)  <-- not 0: drop confirmed
+--------------------------------------------------------------
+[16:50:29.058] FRONTEND[pid=290 uid=997 euid=997] INFO  secret segment wiped with explicit_bzero, unlocked, unlinked
+[16:50:29.058] FRONTEND[pid=290 uid=997 euid=997] PROOF kill(291,0) now fails with 'Operation not permitted' - the unprivileged frontend has no authority over the validator
+[16:50:29.058] FRONTEND[pid=290 uid=997 euid=997] INFO  validator reaped, exit status 0

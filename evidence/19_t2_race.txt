@@ -1,0 +1,13 @@
+=================================================================
+ volatile vs _Atomic under genuine concurrency
+=================================================================
+ 4 threads x 200000 increments; expected total = 800000
+
+  volatile long counter : 340928   (lost 459072 updates)
+  _Atomic long counter  : 800000   (lost 0 updates)
+
+ volatile forces the compiler to re-read the variable, but the
+ increment remains load-add-store: three separate steps that another
+ thread can interleave with. Only an atomic read-modify-write is
+ indivisible, which is why the sandbox's shared counters use _Atomic.
+=================================================================

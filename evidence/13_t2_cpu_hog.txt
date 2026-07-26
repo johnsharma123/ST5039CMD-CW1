@@ -1,0 +1,36 @@
+=================================================================
+ User-Space Malware Analysis Sandbox - ST5039CMD CW1 Task 2
+=================================================================
+[  0.000s] SANDBOX  supervisor pid=382, clock ticks/s=100
+[  0.003s] SANDBOX  target: ./test_binaries/cpu_hog
+[  0.003s] SANDBOX  child confinement account: (none - inherits the supervisor's uid)
+[  0.003s] SANDBOX  fork() produced child pid=383 in its own process group; execve() has replaced its image with the untrusted binary
+[  0.004s] REAPER   blocking in waitpid(383) to capture the true disposition
+[  0.004s] SAMPLER  started; polling /proc/383 every 50ms (the child is never asked to co-operate)
+[  0.004s] WATCHDOG policy: wall<=10.00s cpu<=1.00s rss<=65536kB tasks<=16
+[  0.004s] TRACE    t=0.00s cpu=0.00s rss=0kB tasks=1 samples=1
+[cpu_hog] pid=383 entering an unbounded compute loop; I will never yield or exit
+[  0.254s] TRACE    t=0.25s cpu=0.20s rss=1536kB tasks=1 samples=5
+[  0.504s] TRACE    t=0.50s cpu=0.44s rss=1536kB tasks=1 samples=10
+[  0.754s] TRACE    t=0.75s cpu=0.70s rss=1536kB tasks=1 samples=15
+[  1.005s] TRACE    t=1.00s cpu=0.95s rss=1536kB tasks=1 samples=20
+[  1.061s] WATCHDOG POLICY BREACH: CPU budget exhausted (1.05s > 1.00s, measured externally from /proc)
+[  1.061s] WATCHDOG sending SIGTERM to process group 383 (graceful phase, 500ms grace)
+[  1.061s] REAPER   child was terminated by signal 15 (Terminated)
+[  1.081s] WATCHDOG child exited during the grace period; SIGKILL not required
+[  1.081s] WATCHDOG exiting
+[  1.109s] SAMPLER  stopping after 22 sample(s)
+-----------------------------------------------------------------
+ SANDBOX REPORT
+-----------------------------------------------------------------
+  target                : ./test_binaries/cpu_hog
+  wall-clock elapsed    : 1.255 s
+  CPU time observed     : 1.050 s (external, via /proc)
+  peak resident memory  : 1536 kB
+  samples taken         : 22
+  SIGTERM issued        : yes
+  SIGKILL escalation    : no
+  disposition           : killed by signal 15 (Terminated)
+  verdict               : CPU budget exhausted (1.05s > 1.00s, measured externally from /proc)
+-----------------------------------------------------------------
+[  1.255s] SANDBOX  supervision complete

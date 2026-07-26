@@ -1,0 +1,31 @@
+$ cat logs/t2_3_sig_ignorer.log
+[  2.614s] WATCHDOG child ignored or outlived SIGTERM after 600ms - escalating to SIGKILL, which cannot be caught, blocked or handled
+[  2.614s] WATCHDOG exiting
+[  2.614s] REAPER   child was terminated by signal 9 (Killed)
+[  2.617s] SAMPLER  stopping after 52 sample(s)
+[  2.755s] SANDBOX  supervision complete
+[  0.000s] SANDBOX  supervisor pid=388, clock ticks/s=100
+[  0.003s] SANDBOX  target: ./test_binaries/sig_ignorer
+[  0.003s] SANDBOX  child confinement account: (none - inherits the supervisor's uid)
+[  0.003s] SANDBOX  fork() produced child pid=389 in its own process group; execve() has replaced its image with the untrusted binary
+[  0.004s] REAPER   blocking in waitpid(389) to capture the true disposition
+[  0.004s] WATCHDOG policy: wall<=2.00s cpu<=5.00s rss<=65536kB tasks<=16
+[  0.004s] SAMPLER  started; polling /proc/389 every 50ms (the child is never asked to co-operate)
+[  0.004s] TRACE    t=0.00s cpu=0.00s rss=0kB tasks=0 samples=0
+[  0.254s] TRACE    t=0.25s cpu=0.00s rss=1536kB tasks=1 samples=5
+[  0.505s] TRACE    t=0.50s cpu=0.00s rss=1536kB tasks=1 samples=10
+[  0.755s] TRACE    t=0.76s cpu=0.00s rss=1536kB tasks=1 samples=15
+[  1.006s] TRACE    t=1.01s cpu=0.00s rss=1536kB tasks=1 samples=20
+[  1.256s] TRACE    t=1.26s cpu=0.00s rss=1536kB tasks=1 samples=25
+[  1.506s] TRACE    t=1.51s cpu=0.00s rss=1536kB tasks=1 samples=30
+[  1.756s] TRACE    t=1.76s cpu=0.00s rss=1536kB tasks=1 samples=35
+[  2.006s] WATCHDOG POLICY BREACH: wall-clock limit exceeded (2.01s > 2.00s)
+[  2.006s] WATCHDOG sending SIGTERM to process group 389 (graceful phase, 600ms grace)
+[  2.006s] TRACE    t=2.01s cpu=0.00s rss=1536kB tasks=1 samples=40
+[  2.257s] TRACE    t=2.26s cpu=0.00s rss=1536kB tasks=1 samples=45
+[  2.507s] TRACE    t=2.51s cpu=0.00s rss=1536kB tasks=1 samples=50
+[  2.614s] WATCHDOG child ignored or outlived SIGTERM after 600ms - escalating to SIGKILL, which cannot be caught, blocked or handled
+[  2.614s] WATCHDOG exiting
+[  2.615s] REAPER   child was terminated by signal 9 (Killed)
+[  2.621s] SAMPLER  stopping after 52 sample(s)
+[  2.758s] SANDBOX  supervision complete

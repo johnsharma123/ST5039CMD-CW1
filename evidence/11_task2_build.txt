@@ -1,0 +1,10 @@
+$ cd Task2 && make clean && make all
+gcc -std=gnu11 -O2 -Wall -Wextra -Wshadow -pthread -o sandbox sandbox.c
+gcc -std=gnu11 -O2 -Wall -Wextra -o test_binaries/benign test_binaries/benign.c
+gcc -std=gnu11 -O2 -Wall -Wextra -o test_binaries/cpu_hog test_binaries/cpu_hog.c
+gcc -std=gnu11 -O2 -Wall -Wextra -o test_binaries/sig_ignorer test_binaries/sig_ignorer.c
+gcc -std=gnu11 -O2 -Wall -Wextra -o test_binaries/mem_hog test_binaries/mem_hog.c
+gcc -std=gnu11 -O2 -Wall -Wextra -o test_binaries/fork_bomber test_binaries/fork_bomber.c
+gcc -std=gnu11 -O2 -Wall -Wextra -o test_binaries/exfil_attempt test_binaries/exfil_attempt.c
+
+Compiler warnings: none (built with -Wall -Wextra -Wshadow -pthread)

@@ -1,0 +1,29 @@
+== T1.5 attacker running as root (uid 0) ==
+=== ATTACKER pid=299 uid=0 euid=0 ===
+Attempting to have the privileged validator test 'password123' for user 'alice'
+connect(2) succeeded - now relying on the backend's peer check
+RESULT: status=UNAUTHORISED_PEER detail='peer failed kernel credential check' (served by uid 999)
+        Refused on identity, not on content: the message was
+        well formed, so SO_PEERCRED is what rejected it.
+
+== T1.6 attacker running as authclient (the sanctioned uid) ==
+=== ATTACKER pid=301 uid=997 euid=997 ===
+Attempting to have the privileged validator test 'password123' for user 'alice'
+connect(2) succeeded - now relying on the backend's peer check
+RESULT: status=UNAUTHORISED_PEER detail='peer failed kernel credential check' (served by uid 999)
+        Refused on identity, not on content: the message was
+        well formed, so SO_PEERCRED is what rejected it.
+
+== T1.7 attacker running as an ordinary desktop user ==
+=== ATTACKER pid=306 uid=1000 euid=1000 ===
+Attempting to have the privileged validator test 'password123' for user 'alice'
+RESULT: blocked at connect(2): Permission denied
+        Discretionary access control on the socket inode stopped
+        this process before a single protocol byte was sent.
+
+== what the validator recorded ==
+[16:50:30.122] BACKEND[pid=297 uid=999 euid=999] INFO  peer credentials from kernel: pid=299 uid=0 gid=0
+[16:50:30.122] BACKEND[pid=297 uid=999 euid=999] DENY  tier 1 failed: peer uid 0 is not the sanctioned client uid 997
+[16:50:30.133] BACKEND[pid=297 uid=999 euid=999] INFO  peer credentials from kernel: pid=301 uid=997 gid=986
+[16:50:30.133] BACKEND[pid=297 uid=999 euid=999] INFO  tier 1 passed: peer uid 997 matches sanctioned client
+[16:50:30.133] BACKEND[pid=297 uid=999 euid=999] DENY  tier 2 failed: peer pid 301 is not the launching process 191

@@ -1,0 +1,34 @@
+=================================================================
+ User-Space Malware Analysis Sandbox - ST5039CMD CW1 Task 2
+=================================================================
+[  0.000s] SANDBOX  supervisor pid=394, clock ticks/s=100
+[  0.003s] SANDBOX  target: ./test_binaries/mem_hog
+[  0.003s] SANDBOX  child confinement account: (none - inherits the supervisor's uid)
+[  0.003s] SANDBOX  fork() produced child pid=395 in its own process group; execve() has replaced its image with the untrusted binary
+[  0.003s] REAPER   blocking in waitpid(395) to capture the true disposition
+[  0.003s] SAMPLER  started; polling /proc/395 every 50ms (the child is never asked to co-operate)
+[  0.003s] WATCHDOG policy: wall<=10.00s cpu<=10.00s rss<=32768kB tasks<=16
+[  0.004s] TRACE    t=0.00s cpu=0.00s rss=0kB tasks=1 samples=1
+[mem_hog] pid=395 allocating 4MiB at a time and touching every page
+[mem_hog] resident total now ~16 MiB
+[mem_hog] resident total now ~32 MiB
+[  0.208s] WATCHDOG POLICY BREACH: resident memory ceiling exceeded (38528kB > 32768kB)
+[  0.208s] WATCHDOG sending SIGTERM to process group 395 (graceful phase, 500ms grace)
+[  0.211s] REAPER   child was terminated by signal 15 (Terminated)
+[  0.228s] WATCHDOG child exited during the grace period; SIGKILL not required
+[  0.228s] WATCHDOG exiting
+[  0.255s] SAMPLER  stopping after 5 sample(s)
+-----------------------------------------------------------------
+ SANDBOX REPORT
+-----------------------------------------------------------------
+  target                : ./test_binaries/mem_hog
+  wall-clock elapsed    : 0.255 s
+  CPU time observed     : 0.030 s (external, via /proc)
+  peak resident memory  : 38528 kB
+  samples taken         : 5
+  SIGTERM issued        : yes
+  SIGKILL escalation    : no
+  disposition           : killed by signal 15 (Terminated)
+  verdict               : resident memory ceiling exceeded (38528kB > 32768kB)
+-----------------------------------------------------------------
+[  0.255s] SANDBOX  supervision complete

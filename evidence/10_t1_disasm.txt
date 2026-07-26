@@ -1,0 +1,21 @@
+$ gcc -O2 -c wipe_demo.c && objdump -dr wipe_demo.o
+
+----- naive_wipe(): the memset has been DELETED -----
+  19:	call   1e <naive_wipe+0x1e>
+			1a: R_X86_64_PLT32	snprintf-0x4
+  26:	call   2b <naive_wipe+0x2b>
+			27: R_X86_64_PLT32	consume-0x4
+  (only snprintf and consume survive; no call to memset exists)
+
+----- explicit_wipe(): the wipe is RETAINED -----
+  59:	call   5e <explicit_wipe+0x1e>
+			5a: R_X86_64_PLT32	snprintf-0x4
+  66:	call   6b <explicit_wipe+0x2b>
+			67: R_X86_64_PLT32	consume-0x4
+  73:	call   78 <explicit_wipe+0x38>
+			74: R_X86_64_PLT32	explicit_bzero-0x4
+  (explicit_bzero is emitted as a real call)
+
+----- volatile_wipe(): inlined byte stores, also retained -----
+  c0:	movb   $0x0,(%rax)
+  cc:	movb   $0x0,-0x1(%rax)

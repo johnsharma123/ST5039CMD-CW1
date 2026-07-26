@@ -1,0 +1,14 @@
+$ ps -L -p 438 -o pid,tid,comm,stat   # one row per supervisor thread
+your 131072x1 screen size is bogus. expect trouble
+    PID     TID COMMAND         STAT
+    438     438 sandbox         Sl+
+    438     441 sandbox         Sl+
+    438     442 sandbox         Sl+
+    438     443 sandbox         Sl+
+    438     444 sandbox         Sl+
+
+$ cat /proc/438/status | grep Threads
+Threads:	5
+
+The supervisor runs the main thread plus sampler, watchdog, reaper and
+logger, so observation continues while waitpid(2) is blocked.
