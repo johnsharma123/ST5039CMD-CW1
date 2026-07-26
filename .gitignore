@@ -1,0 +1,30 @@
+# Compiled binaries - build them with `make all`
+Task1/frontend
+Task1/backend
+Task1/attacker
+Task1/mkcred
+Task2/sandbox
+Task2/test_binaries/benign
+Task2/test_binaries/cpu_hog
+Task2/test_binaries/sig_ignorer
+Task2/test_binaries/mem_hog
+Task2/test_binaries/fork_bomber
+Task2/test_binaries/exfil_attempt
+
+# Build intermediates
+*.o
+w.asm
+__pycache__/
+
+# The report itself is submitted through the VLE, not through the repository.
+ST5039CMD_CW1_Report.docx
+ST5039CMD_CW1_Report_NEW.docx
+
+# Editor / OS noise
+*~
+.DS_Store
+Thumbs.db
+~$*.docx
+
+# Empty scratch directory
+report/

@@ -1,0 +1,21 @@
+# Keep LF endings for everything that has to run on Linux. Without this, a clone
+# on Linux would receive CRLF and the shell scripts would fail with
+# "bad interpreter: /bin/bash^M".
+* text=auto eol=lf
+
+*.c        text eol=lf
+*.h        text eol=lf
+*.sh       text eol=lf
+*.py       text eol=lf
+*.md       text eol=lf
+*.txt      text eol=lf
+*.log      text eol=lf
+*.asm      text eol=lf
+Makefile   text eol=lf
+
+# PowerShell is used on Windows only.
+*.ps1      text eol=crlf
+
+# Binary assets must never be line-ending converted.
+*.png      binary
+*.docx     binary
