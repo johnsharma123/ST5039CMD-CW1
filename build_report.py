@@ -18,6 +18,8 @@ from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 
+import render_blocks
+
 BASE = os.path.dirname(os.path.abspath(__file__))
 SHOTS = os.path.join(BASE, "screenshots_real")
 DIAGS = os.path.join(BASE, "diagrams")
@@ -140,8 +142,19 @@ def numbered(text):
     return par
 
 
-def field(par, instr):
-    """Insert a Word field (TOC, SEQ, PAGE...) into a paragraph."""
+# Running counters. The number is written into the field's cached result as well
+# as being computed by Word, so the document reads correctly straight away
+# instead of showing "1" against every caption until the fields are refreshed.
+SEQ = {'Figure': 0, 'Table': 0, 'Listing': 0}
+
+
+def seq_next(kind):
+    SEQ[kind] += 1
+    return SEQ[kind]
+
+
+def field(par, instr, cached="1", size=Pt(10)):
+    """Insert a Word field (TOC, SEQ, PAGE...) with a pre-computed cached value."""
     r1 = par.add_run()
     fc = OxmlElement('w:fldChar'); fc.set(qn('w:fldCharType'), 'begin')
     r1._element.append(fc)
@@ -152,12 +165,12 @@ def field(par, instr):
     r3 = par.add_run()
     fs = OxmlElement('w:fldChar'); fs.set(qn('w:fldCharType'), 'separate')
     r3._element.append(fs)
-    r4 = par.add_run("1")
+    r4 = par.add_run(str(cached))
     r5 = par.add_run()
     fe = OxmlElement('w:fldChar'); fe.set(qn('w:fldCharType'), 'end')
     r5._element.append(fe)
     for rr in (r1, r2, r3, r4, r5):
-        set_run(rr, size=Pt(10))
+        set_run(rr, size=size)
     return par
 
 
@@ -208,10 +221,10 @@ def figure(imgpath, caption, key=None, width=6.4):
     cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
     cap.paragraph_format.space_after = Pt(12)
     set_run(cap.add_run("Figure "), size=Pt(10), bold=True)
-    field(cap, r' SEQ Figure \* ARABIC ')
+    field(cap, r' SEQ Figure \* ARABIC ', seq_next('Figure'))
     set_run(cap.add_run(": " + caption), size=Pt(10))
     if key:
-        FIGN[key] = len(FIGN) + 1
+        FIGN[key] = SEQ['Figure']
     return cap
 
 
@@ -221,10 +234,10 @@ def table_caption(caption, key=None):
     cap.paragraph_format.space_before = Pt(8)
     cap.paragraph_format.space_after = Pt(4)
     set_run(cap.add_run("Table "), size=Pt(10), bold=True)
-    field(cap, r' SEQ Table \* ARABIC ')
+    field(cap, r' SEQ Table \* ARABIC ', seq_next('Table'))
     set_run(cap.add_run(": " + caption), size=Pt(10))
     if key:
-        TABN[key] = len(TABN) + 1
+        TABN[key] = SEQ['Table']
 
 
 def shade(cell, hexcolor):
@@ -235,34 +248,24 @@ def shade(cell, hexcolor):
     tcpr.append(sh)
 
 
-def make_table(headers, rows, widths=None, fontsize=Pt(10.5)):
-    t = doc.add_table(rows=1, cols=len(headers))
-    t.style = 'Table Grid'
-    t.alignment = WD_TABLE_ALIGNMENT.CENTER
-    hdr = t.rows[0].cells
-    for i, htxt in enumerate(headers):
-        hdr[i].text = ""
-        par = hdr[i].paragraphs[0]
-        par.alignment = WD_ALIGN_PARAGRAPH.LEFT
-        par.paragraph_format.space_after = Pt(2)
-        set_run(par.add_run(htxt), size=fontsize, bold=True)
-        shade(hdr[i], 'DCE3EF')
-    for row in rows:
-        cells = t.add_row().cells
-        for i, val in enumerate(row):
-            cells[i].text = ""
-            par = cells[i].paragraphs[0]
-            par.alignment = WD_ALIGN_PARAGRAPH.LEFT
-            par.paragraph_format.space_after = Pt(2)
-            mono = val.startswith('`') and val.endswith('`')
-            set_run(par.add_run(val.strip('`')), size=fontsize,
-                    font=CODEFONT if mono else SERIF)
-    if widths:
-        for r_ in t.rows:
-            for i, wd in enumerate(widths):
-                r_.cells[i].width = Inches(wd)
-    doc.add_paragraph().paragraph_format.space_after = Pt(4)
-    return t
+_TBL_SEQ = [0]
+
+
+def make_table(headers, rows, widths=None, fontsize=None):
+    """Render the table to a PNG and place it, so column alignment and cell
+    wrapping are fixed at build time rather than decided by Word."""
+    if not widths:
+        widths = [1.0] * len(headers)
+    _TBL_SEQ[0] += 1
+    name = "table_%02d.png" % _TBL_SEQ[0]
+    path, w, h = render_blocks.render_table(headers, rows, widths, name)
+
+    par = doc.add_paragraph()
+    par.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    par.paragraph_format.space_before = Pt(2)
+    par.paragraph_format.space_after = Pt(10)
+    par.add_run().add_picture(path, width=Inches(6.4))
+    return path
 
 
 def code_listing(path, caption, first=None, last=None, fontsize=Pt(8.2)):
@@ -466,6 +469,20 @@ set_run(fp.add_run("Page "), size=Pt(10))
 field(fp, r' PAGE ')
 set_run(fp.add_run(" of "), size=Pt(10))
 field(fp, r' NUMPAGES ')
+
+# ---- make Word populate every field the moment the file is opened ----
+# Without this the Table of Contents, the List of Figures, the List of Tables and
+# the List of Code Listings all render empty until the reader presses F9, because
+# python-docx cannot compute page numbers. Setting w:updateFields tells Word to
+# rebuild them on open.
+_settings = doc.settings.element
+for _tag in ('w:updateFields',):
+    _existing = _settings.find(qn(_tag))
+    if _existing is not None:
+        _settings.remove(_existing)
+_uf = OxmlElement('w:updateFields')
+_uf.set(qn('w:val'), 'true')
+_settings.append(_uf)
 
 out = os.path.join(BASE, "ST5039CMD_CW1_Report.docx")
 try:

@@ -20,7 +20,7 @@ p("The second is a genuine tension inside Task 1. The validator would "
   "before the drop, proving identity by construction.")
 
 p("The third is measurement granularity. Sampling every 50 milliseconds "
-  "leaves short bursts invisible, seen as the overshoot in Figure 20, and "
+  "leaves short bursts invisible, seen as the CPU overshoot against Q10 in Section 3.4, and "
   "a shorter interval raises overhead without removing the gap; the "
   "structural fix is cgroup accounting. Testing also ran under WSL2, "
   "whose kernel differs from a bare-metal one, and the store uses "
@@ -162,54 +162,60 @@ make_table(
     ["Path", "Purpose", "Figures"],
     [["`Task1/protocol.h`", "Wire contract between the two processes", "5, 6"],
      ["`Task1/backend.c`", "Privileged validator; drops privilege permanently",
-      "5–8, 12–14"],
+      "5, 6, 10–12"],
      ["`Task1/frontend.c`", "Unprivileged input handler; fork + execve", "5, 6"],
      ["`Task1/attacker.c`", "Unauthorised peer used in the refusal tests",
-      "12, 13, 14"],
-     ["`Task1/wipe_demo.c`", "memset vs explicit_bzero, for disassembly", "15"],
+      "10, 11, 12"],
+     ["`Task1/wipe_demo.c`", "memset vs explicit_bzero, for disassembly", "Q11, Q12"],
      ["`Task1/mkcred.c`", "Credential store provisioning tool", "4"],
      ["`Task1/sha256.c`, `sha256.h`",
       "SHA-256, key stretching, constant-time compare", "4"],
-     ["`Task2/sandbox.c`", "Supervisor: fork/execve plus four threads", "18–27"],
+     ["`Task2/sandbox.c`", "Supervisor: fork/execve plus four threads", "27–29"],
      ["`Task2/test_binaries/` (6 files)",
       "benign, cpu_hog, sig_ignorer, mem_hog, fork_bomber, exfil_attempt",
-      "19–27"],
+      "28, 29"],
      ["`Task1/Makefile`, `Task2/Makefile`", "Build, setup and test targets",
-      "3, 18"],
+      "3, 27"],
      ["`capture_evidence.sh`", "Reruns every scenario into `evidence/`", "all"],
      ["`README.md`", "How to interpret Task 1 and Task 2", "—"]],
     widths=[1.85, 2.75, 1.2])
 
 pagebreak()
-h("Appendix B: Supplementary Captured Evidence", 1)
-p("The figures in the main body are photographs of a live terminal. The "
-  "transcripts below are the same runs captured to text by "
-  "capture_evidence.sh and typeset for legibility, so that long output which "
-  "does not fit in one terminal window can still be read in full.",
-  space_after=10)
+h("Appendix B: Full Captured Transcripts", 1)
+p("The figures in the main body are photographs of a live terminal, each showing "
+  "the command that was typed and the output beneath it. Where a run produced "
+  "more output than fits in one terminal window, the complete transcript was also "
+  "written to a text file. Those transcripts are in the evidence/ directory of the "
+  "repository, one file per scenario, together with the sandbox termination logs "
+  "in logs/. They are not reproduced here because every result they contain is "
+  "already shown as a screenshot in Sections 2 and 3.", space_after=10)
 
-extra = [
-    ("fig03a_t1_drop.png",
-     "Full transcript of the successful authentication run, part 1"),
-    ("fig03b_t1_verdict.png",
-     "Full transcript of the successful authentication run, part 2"),
-    ("fig07_t1_attackers.png",
-     "All three unauthorised peer attempts in a single transcript"),
-    ("fig08_t1_strace.png",
-     "Complete unfiltered system call trace of both processes"),
-    ("fig10_t1_disasm.png",
-     "Disassembly comparison including the volatile variant"),
-    ("fig12_t2_benign.png",
-     "Full sandbox trace for the benign control case, showing every sample"),
-    ("fig14_t2_sigignorer.png",
-     "Full sandbox trace of the SIGKILL escalation"),
-    ("fig16_t2_forkbomber.png",
-     "Full fork bomber trace with the surviving-process count"),
-    ("fig21_t2_logfile.png",
-     "Contents of logs/t2_3_sig_ignorer.log, the persisted termination log"),
-]
-for fn, cap in extra:
-    figure(os.path.join(RENDER, fn), cap, width=6.3)
+table_caption("Captured transcripts in the repository, and where the "
+              "corresponding screenshot appears in this report")
+make_table(
+    ["Transcript", "Scenario", "Shown as"],
+    [["`evidence/01_task1_build.txt`", "Task 1 clean build", "Figure 3"],
+     ["`evidence/02_task1_provision.txt`", "Credential store provisioning", "Figure 4"],
+     ["`evidence/03_t1_success.txt`", "Successful authentication", "Figures 5, 6"],
+     ["`evidence/04_t1_wrongpass.txt`", "Incorrect credential", "Figure 7"],
+     ["`evidence/05_t1_bad_opcode.txt`", "Unimplemented opcode", "Figure 8"],
+     ["`evidence/06_t1_bad_magic.txt`", "Corrupted framing", "Figure 9"],
+     ["`evidence/07_t1_attackers.txt`", "Three unauthorised peers", "Figures 10\u201312"],
+     ["`evidence/08_t1_strace.txt`", "Syscall trace of the drop", "Q7, Section 2.4"],
+     ["`evidence/09_t1_proc_evidence.txt`", "/proc verification", "Q8, Section 2.4"],
+     ["`evidence/10_t1_disasm.txt`", "memset versus explicit_bzero", "Q11, Q12"],
+     ["`evidence/11_task2_build.txt`", "Task 2 clean build", "Figure 27"],
+     ["`evidence/12_t2_benign.txt`", "Benign control case", "Q1, Section 3.4"],
+     ["`evidence/13_t2_cpu_hog.txt`", "CPU budget enforced", "Q4, Section 3.4"],
+     ["`evidence/14_t2_sig_ignorer.txt`", "SIGKILL escalation", "Q6, Section 3.4"],
+     ["`evidence/15_t2_mem_hog.txt`", "Memory ceiling", "Figure 28"],
+     ["`evidence/16_t2_fork_bomber.txt`", "Process group termination", "Figure 29"],
+     ["`evidence/17_t2_exfil_root.txt`", "Probe without confinement", "Q9, Q11"],
+     ["`evidence/18_t2_exfil_dropped.txt`", "Probe with confinement", "Q9, Q11"],
+     ["`evidence/19_t2_race.txt`", "volatile versus atomic", "Q8, Q9"],
+     ["`evidence/20_t2_threads.txt`", "Supervisor thread inventory", "Q7, Section 3.4"],
+     ["`logs/t2_*.log`", "Termination logs, one per scenario", "Section 3.3"]],
+    widths=[2.3, 2.4, 1.5])
 
 pagebreak()
 h("Appendix C: Reproducing These Results", 1)

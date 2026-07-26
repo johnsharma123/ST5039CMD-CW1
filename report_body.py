@@ -1,5 +1,7 @@
 # report_body.py - Sections 1 to 3 of the CW1 report. Executed by build_report.py.
 
+_CODE_SEQ = [0]
+
 # ---------------------------------------------------------------- helper ------
 
 def code_excerpt(path, start_marker, end_marker, caption, fontsize=Pt(8.6),
@@ -33,22 +35,21 @@ def code_excerpt(path, start_marker, end_marker, caption, fontsize=Pt(8.6),
     cap.paragraph_format.space_before = Pt(8)
     cap.paragraph_format.space_after = Pt(3)
     set_run(cap.add_run("Listing "), size=Pt(10), bold=True)
-    field(cap, r' SEQ Listing \* ARABIC ')
+    field(cap, r' SEQ Listing \* ARABIC ', seq_next('Listing'))
     set_run(cap.add_run(": " + caption), size=Pt(10))
 
-    t = doc.add_table(rows=1, cols=1)
-    t.style = 'Table Grid'
-    cell = t.rows[0].cells[0]
-    shade(cell, 'F7F8FA')
-    cell.text = ""
-    for n, ln in enumerate(lines):
-        par = cell.paragraphs[0] if n == 0 else cell.add_paragraph()
-        par.alignment = WD_ALIGN_PARAGRAPH.LEFT
-        par.paragraph_format.space_after = Pt(0)
-        par.paragraph_format.space_before = Pt(0)
-        par.paragraph_format.line_spacing = 1.0
-        set_run(par.add_run(ln if ln else " "), size=fontsize, font=CODEFONT)
-    doc.add_paragraph().paragraph_format.space_after = Pt(6)
+    # Rendered to an image so the columns line up exactly as written; Word's own
+    # monospace layout drifts on long lines and inside table cells.
+    _CODE_SEQ[0] += 1
+    path, w, h = render_blocks.render_code(
+        lines, "listing_%02d.png" % _CODE_SEQ[0])
+    disp = min(6.4, w / 232.0)
+
+    par = doc.add_paragraph()
+    par.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    par.paragraph_format.space_before = Pt(1)
+    par.paragraph_format.space_after = Pt(10)
+    par.add_run().add_picture(path, width=Inches(disp))
 
 
 # ================================================== 1. Introduction ==========
@@ -117,22 +118,22 @@ make_table(
     ["Requirement", "Mechanism used", "Evidence"],
     [["Process isolation, two executables",
       "`fork(2)` then `execve(2)` on a separate binary",
-      "Figure 5, Figure 8"],
+      "Figure 5; Q2"],
      ["Secure IPC with credentials",
       "`AF_UNIX` stream socket, mode 0660, `SO_PEERCRED`",
-      "Figure 6, Figures 12–14"],
+      "Figure 6; Figures 10–12"],
      ["Privilege dropping",
       "`setgroups(2)`, `setresgid(2)`, `setresuid(2)`",
-      "Figure 5, Figure 7"],
+      "Figure 5; Q7"],
      ["Runtime verification",
       "`geteuid(2)` and `/proc/self/status`",
-      "Figure 5, Figure 8"],
+      "Figure 6; Q8"],
      ["Attack resistance",
       "Peer authorisation plus opcode and framing validation",
-      "Figures 10–14"],
+      "Figures 7–12"],
      ["Shared memory for the password buffer",
       "`shm_open(3)`, `mmap(2)`, `mlock(2)`, `explicit_bzero(3)`",
-      "Figure 5, Figure 15"]],
+      "Figure 5; Q6, Q11"]],
     widths=[1.9, 2.5, 1.4])
 
 h("2.2 Implementation", 2)
@@ -232,19 +233,10 @@ figure(os.path.join(SHOTS, "shot04_t1_verdict.png"),
        "uid 999.")
 
 p("Because a program's own logging is not independent evidence, the same "
-  "run was traced at the system call boundary. Figure 7 shows setgroups, "
-  "setresgid and setresuid succeeding in both processes and every later "
-  "setresuid(0,0,0) returning EPERM. Figure 8 reads the state directly "
-  "from /proc, and Table 2 summarises the change.")
-
-figure(os.path.join(SHOTS, "shot11_t1_strace.png"),
-       "System call trace of both processes. Each attempt to regain uid 0 is "
-       "refused by the kernel with EPERM.")
-
-figure(os.path.join(SHOTS, "shot12_t1_proc.png"),
-       "Independent verification from /proc: identical real, effective, saved "
-       "and filesystem uids, no capabilities, NoNewPrivs set, and non-zero "
-       "locked memory.")
+  "run was also traced at the system call boundary and read back from "
+  "/proc. Both are presented against Q7 and Q8 in Section 2.4, where the "
+  "trace shows every attempt to regain uid 0 refused with EPERM. Table 2 "
+  "summarises the change in state.")
 
 table_caption("Observed privilege state of the validator before and after the "
               "drop, read from /proc and from syscall return values")
@@ -261,14 +253,14 @@ make_table(
     widths=[2.0, 1.9, 2.0])
 
 p("Five negative scenarios followed. An incorrect password is refused "
-  "while still served by the unprivileged uid (Figure 9); an "
-  "unimplemented opcode is refused (Figure 10); corrupted framing is "
-  "refused before any field is trusted (Figure 11). The three peer tests "
-  "are the most informative because each is stopped by a different "
-  "mechanism: a root attacker on identity (Figure 12), a "
-  "correctly-accounted attacker on process identity (Figure 13), and an "
-  "ordinary user at connect(2) by socket permissions (Figure 14). Table 3 "
-  "collects the results.")
+  "while still served by the unprivileged uid (Figure 7); an "
+  "unimplemented opcode is refused because the service performs exactly "
+  "one operation (Figure 8); corrupted framing is refused before any "
+  "field is trusted (Figure 9). The three peer tests are the most "
+  "informative because each is stopped by a different mechanism: a root "
+  "attacker on identity (Figure 10), a correctly-accounted attacker on "
+  "process identity (Figure 11), and an ordinary user at connect(2) by "
+  "socket permissions (Figure 12). Table 3 collects the results.")
 
 figure(os.path.join(SHOTS, "shot05_t1_wrongpass.png"),
        "An incorrect credential is refused, and the reply confirms the decision "
@@ -300,28 +292,23 @@ table_caption("Task 1 test matrix. Each row was executed and captured; the "
 make_table(
     ["#", "Scenario", "Expected", "Observed", "Fig."],
     [["1", "Correct credential", "GRANTED", "GRANTED, served by uid 999", "5, 6"],
-     ["2", "Incorrect credential", "DENIED", "DENIED, served by uid 999", "9"],
-     ["3", "Opcode `OP_DUMPDB`", "Refused", "UNSUPPORTED_OPCODE", "10"],
-     ["4", "Magic `0xdeadbeef`", "Refused", "MALFORMED_REQUEST", "11"],
-     ["5", "Attacker as root", "Refused", "UNAUTHORISED_PEER (tier 1)", "12"],
-     ["6", "Attacker as authclient", "Refused", "UNAUTHORISED_PEER (tier 2)", "13"],
-     ["7", "Attacker as ordinary user", "Refused", "`EACCES` at `connect(2)`", "14"],
-     ["8", "Regain root after drop", "Fail", "`EPERM`", "5, 7"],
+     ["2", "Incorrect credential", "DENIED", "DENIED, served by uid 999", "7"],
+     ["3", "Opcode `OP_DUMPDB`", "Refused", "UNSUPPORTED_OPCODE", "8"],
+     ["4", "Magic `0xdeadbeef`", "Refused", "MALFORMED_REQUEST", "9"],
+     ["5", "Attacker as root", "Refused", "UNAUTHORISED_PEER (tier 1)", "10"],
+     ["6", "Attacker as authclient", "Refused", "UNAUTHORISED_PEER (tier 2)", "11"],
+     ["7", "Attacker as ordinary user", "Refused", "`EACCES` at `connect(2)`", "12"],
+     ["8", "Regain root after drop", "Fail", "`EPERM`", "5; Q7"],
      ["9", "Reopen credential store", "Fail", "`EACCES`", "6"]],
     widths=[0.35, 1.7, 0.95, 2.0, 0.6])
 
 p("The final evidence concerns memory hygiene. Two functions differing "
   "only in their last statement were compiled at -O2 and disassembled. "
-  "Figure 15 shows the one ending in memset containing calls to snprintf "
-  "and the consumer only, the store having been identified as dead and "
-  "removed, while the one ending in explicit_bzero retains all three "
-  "calls. This is CWE-14 (MITRE, 2024a) observed in machine code rather "
-  "than described.")
-
-figure(os.path.join(SHOTS, "shot13_t1_disasm.png"),
-       "Disassembly evidence. The memset in naive_wipe() has been eliminated "
-       "entirely; explicit_bzero in the otherwise identical explicit_wipe() "
-       "survives as a real call.")
+  "The one ending in memset emits calls to snprintf and the consumer "
+  "only, the store having been identified as dead and removed, while the "
+  "one ending in explicit_bzero retains all three. Both disassemblies "
+  "appear against Q11 and Q12 in Section 2.4. This is CWE-14 (MITRE, "
+  "2024a) observed in machine code rather than described.")
 
 h("2.4 Investigation Questions", 2)
 
@@ -447,40 +434,30 @@ make_table(
 
 h("3.3 Testing and Results", 2)
 
-p("The supervisor compiles without warnings (Figure 18). The control case "
+p("The supervisor compiles without warnings (Figure 27). The control case "
   "runs to completion untouched, exiting with status 0 after about one "
-  "second with no signal issued (Figure 19), establishing that the "
-  "sandbox does not distort ordinary execution.")
+  "second with no signal issued, as shown against Q1 in Section 3.4, "
+  "establishing that the sandbox does not distort ordinary execution.")
 
 figure(os.path.join(SHOTS, "shot14_t2_build.png"),
        "The sandbox and all six test binaries building cleanly with warnings "
        "enabled.")
 
-figure(os.path.join(SHOTS, "shot15_t2_benign.png"),
-       "Control case: a well-behaved binary completes on its own and no signal "
-       "is issued.")
-
 p("The CPU budget was enforced at 1.05 seconds of observed processor time "
   "against a 1.00 second policy, an overshoot consistent with the "
-  "sampling period (Figure 20). Figure 21 is the decisive result: the "
-  "target caught SIGTERM, printed that it was ignoring it, and continued, "
-  "so after the grace period the watchdog escalated and the reaper "
-  "recorded termination by signal 9. Its CPU column reads 0.000 seconds, "
-  "so a CPU budget alone would never have stopped it.")
-
-figure(os.path.join(SHOTS, "shot16_t2_cpuhog.png"),
-       "CPU budget enforced from outside. The 50 ms overshoot corresponds to the "
-       "sampling period.")
-
-figure(os.path.join(SHOTS, "shot17_t2_sigignorer.png"),
-       "The decisive test: the target catches and ignores SIGTERM, so the "
-       "watchdog escalates to SIGKILL. Observed CPU time is zero throughout.")
+  "sampling period, shown against Q4 in Section 3.4. The decisive result "
+  "appears against Q5 and Q6 there: the target caught SIGTERM, printed "
+  "that it was ignoring it, and continued, so after the grace period the "
+  "watchdog escalated and the reaper recorded termination by signal 9. "
+  "Its CPU column reads 0.000 seconds, so a CPU budget alone would never "
+  "have stopped it.")
 
 p("The memory ceiling triggered at 38,528 kB against a 32,768 kB policy "
-  "(Figure 22). Because the child sits in its own process group and "
+  "(Figure 28). Because the child sits in its own process group and "
   "signals go to the negated pgid, terminating the fork bomber removed "
   "all twelve descendants and a subsequent count returned zero (Figure "
-  "23). Figure 24 confirms five supervisor threads during monitoring.")
+  "29). The supervisor's five threads are confirmed against Q7 in Section "
+  "3.4.")
 
 figure(os.path.join(SHOTS, "shot18_t2_memhog.png"),
        "Resident memory ceiling enforced using the rss field of "
@@ -490,20 +467,13 @@ figure(os.path.join(SHOTS, "shot19_t2_forkbomber.png"),
        "Process group termination. Signalling the negated pgid removes the "
        "entire subtree, leaving no descendants.")
 
-figure(os.path.join(SHOTS, "shot23_t2_threads.png"),
-       "Thread inventory of the supervisor during monitoring: five threads, so "
-       "observation continues while the reaper blocks in waitpid(2).")
-
 p("The concurrency claim was measured, not asserted. Four threads each "
   "incremented two counters 200,000 times, one volatile and one _Atomic. "
   "The atomic counter reached the expected 800,000; the volatile counter "
-  "reached 355,753, losing 444,247 updates (Figure 25, Table 6). Losing "
-  "55 per cent of updates on a counter guarding a termination decision "
-  "means a sandbox that sometimes fails to terminate.")
-
-figure(os.path.join(SHOTS, "shot22_t2_race.png"),
-       "Measured cost of using volatile instead of an atomic type for a shared "
-       "counter under genuine concurrency.")
+  "reached 355,753, losing 444,247 updates (Table 6, and Q8 and Q9 in "
+  "Section 3.4). Losing 55 per cent of updates on a counter guarding a "
+  "termination decision means a sandbox that sometimes fails to "
+  "terminate.")
 
 table_caption("Measured outcome of 4 threads x 200,000 increments on a shared "
               "counter")
@@ -515,20 +485,12 @@ make_table(
 
 p("The most valuable result was unplanned. Run under a supervisor started "
   "as root, the probe opened /etc/shadow, the Task 1 credential store and "
-  "/proc/1/environ, and only the file size limit stopped its 8 MiB write "
-  "(Figure 26). Every timing and resource control worked correctly, yet "
-  "the binary reached everything of value on the host. Repeating it with "
-  "a privilege drop reversed the outcome entirely (Figure 27, Table 7).")
-
-figure(os.path.join(SHOTS, "shot20_t2_exfil_root.png"),
-       "Probe run WITHOUT privilege separation. Resource limits are enforced, "
-       "yet the untrusted binary reads /etc/shadow and the Task 1 credential "
-       "store.")
-
-figure(os.path.join(SHOTS, "shot21_t2_exfil_drop.png"),
-       "The identical probe WITH privilege separation. Every access is refused, "
-       "showing that resource control and authority control are different "
-       "guarantees.")
+  "/proc/1/environ, and only the file size limit stopped its 8 MiB write. "
+  "Every timing and resource control worked correctly, yet the binary "
+  "reached everything of value on the host. Repeating it with a privilege "
+  "drop reversed the outcome entirely. Both runs appear side by side "
+  "against Q9 in Section 2.4 and Q11 in Section 3.4, and are tabulated in "
+  "Table 7.")
 
 table_caption("The same probe binary under identical resource policy, with and "
               "without confinement of the child's authority")
@@ -544,13 +506,13 @@ make_table(
 table_caption("Task 2 results. Every row was executed and captured")
 make_table(
     ["#", "Target", "Policy", "Outcome", "Fig."],
-    [["1", "`benign`", "wall 5 s, cpu 2 s", "exited 0, no signal", "19"],
-     ["2", "`cpu_hog`", "cpu 1 s", "`SIGTERM` at 1.05 s cpu", "20"],
-     ["3", "`sig_ignorer`", "wall 2 s, grace 600 ms", "`SIGKILL` after refusing `SIGTERM`", "21"],
-     ["4", "`mem_hog`", "rss 32,768 kB", "`SIGTERM` at 38,528 kB", "22"],
-     ["5", "`fork_bomber`", "wall 3 s", "subtree removed, 0 survivors", "23"],
-     ["6", "`exfil_attempt`", "as root", "secrets reachable", "26"],
-     ["7", "`exfil_attempt`", "dropped to `sandboxee`", "all access refused", "27"]],
+    [["1", "`benign`", "wall 5 s, cpu 2 s", "exited 0, no signal", "Q1"],
+     ["2", "`cpu_hog`", "cpu 1 s", "`SIGTERM` at 1.05 s cpu", "Q4"],
+     ["3", "`sig_ignorer`", "wall 2 s, grace 600 ms", "`SIGKILL` after refusing `SIGTERM`", "Q6"],
+     ["4", "`mem_hog`", "rss 32,768 kB", "`SIGTERM` at 38,528 kB", "28"],
+     ["5", "`fork_bomber`", "wall 3 s", "subtree removed, 0 survivors", "29"],
+     ["6", "`exfil_attempt`", "as root", "secrets reachable", "Q11"],
+     ["7", "`exfil_attempt`", "dropped to `sandboxee`", "all access refused", "Q9"]],
     widths=[0.35, 1.35, 1.5, 2.1, 0.5])
 
 h("3.4 Investigation Questions", 2)

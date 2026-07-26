@@ -28,3 +28,7 @@ Thumbs.db
 
 # Empty scratch directory
 report/
+
+# Generated block images are rebuilt by render_blocks.py
+blocks_code/
+blocks_tables/
