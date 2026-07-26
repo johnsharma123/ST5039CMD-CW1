@@ -234,8 +234,7 @@ figure(os.path.join(SHOTS, "shot04_t1_verdict.png"),
 
 p("Because a program's own logging is not independent evidence, the same "
   "run was also traced at the system call boundary and read back from "
-  "/proc. Both are presented against Q7 and Q8 in Section 2.4, where the "
-  "trace shows every attempt to regain uid 0 refused with EPERM. Table 2 "
+  "/proc. Both appear against Q7 and Q8 in Section 2.4; Table 2 "
   "summarises the change in state.")
 
 table_caption("Observed privilege state of the validator before and after the "
@@ -436,7 +435,7 @@ h("3.3 Testing and Results", 2)
 
 p("The supervisor compiles without warnings (Figure 27). The control case "
   "runs to completion untouched, exiting with status 0 after about one "
-  "second with no signal issued, as shown against Q1 in Section 3.4, "
+  "second with no signal issued, as shown against Q1 in Section 3.5, "
   "establishing that the sandbox does not distort ordinary execution.")
 
 figure(os.path.join(SHOTS, "shot14_t2_build.png"),
@@ -445,19 +444,13 @@ figure(os.path.join(SHOTS, "shot14_t2_build.png"),
 
 p("The CPU budget was enforced at 1.05 seconds of observed processor time "
   "against a 1.00 second policy, an overshoot consistent with the "
-  "sampling period, shown against Q4 in Section 3.4. The decisive result "
-  "appears against Q5 and Q6 there: the target caught SIGTERM, printed "
-  "that it was ignoring it, and continued, so after the grace period the "
-  "watchdog escalated and the reaper recorded termination by signal 9. "
-  "Its CPU column reads 0.000 seconds, so a CPU budget alone would never "
-  "have stopped it.")
+  "sampling period, shown against Q4 in Section 3.5. Section 3.4 takes up "
+  "the escalation result.")
 
 p("The memory ceiling triggered at 38,528 kB against a 32,768 kB policy "
-  "(Figure 28). Because the child sits in its own process group and "
-  "signals go to the negated pgid, terminating the fork bomber removed "
-  "all twelve descendants and a subsequent count returned zero (Figure "
-  "29). The supervisor's five threads are confirmed against Q7 in Section "
-  "3.4.")
+  "(Figure 28), and terminating the fork bomber removed all twelve "
+  "descendants, leaving none behind (Figure 29). The supervisor's five "
+  "threads are confirmed against Q7 in Section 3.5.")
 
 figure(os.path.join(SHOTS, "shot18_t2_memhog.png"),
        "Resident memory ceiling enforced using the rss field of "
@@ -467,13 +460,10 @@ figure(os.path.join(SHOTS, "shot19_t2_forkbomber.png"),
        "Process group termination. Signalling the negated pgid removes the "
        "entire subtree, leaving no descendants.")
 
-p("The concurrency claim was measured, not asserted. Four threads each "
-  "incremented two counters 200,000 times, one volatile and one _Atomic. "
-  "The atomic counter reached the expected 800,000; the volatile counter "
-  "reached 355,753, losing 444,247 updates (Table 6, and Q8 and Q9 in "
-  "Section 3.4). Losing 55 per cent of updates on a counter guarding a "
-  "termination decision means a sandbox that sometimes fails to "
-  "terminate.")
+p("The concurrency claim was measured rather than asserted: across four "
+  "threads and 200,000 increments each, the volatile counter lost 444,247 "
+  "of 800,000 updates while the atomic counter lost none (Table 6, and Q8 "
+  "and Q9 in Section 3.5).")
 
 table_caption("Measured outcome of 4 threads x 200,000 increments on a shared "
               "counter")
@@ -483,14 +473,12 @@ make_table(
      ["`_Atomic long`", "800,000", "800,000", "0 (0.0%)"]],
     widths=[1.9, 1.1, 1.1, 1.7])
 
-p("The most valuable result was unplanned. Run under a supervisor started "
-  "as root, the probe opened /etc/shadow, the Task 1 credential store and "
-  "/proc/1/environ, and only the file size limit stopped its 8 MiB write. "
-  "Every timing and resource control worked correctly, yet the binary "
-  "reached everything of value on the host. Repeating it with a privilege "
-  "drop reversed the outcome entirely. Both runs appear side by side "
-  "against Q9 in Section 2.4 and Q11 in Section 3.4, and are tabulated in "
-  "Table 7.")
+p("The most valuable result was unplanned. Under a supervisor started as "
+  "root the probe opened /etc/shadow, the Task 1 credential store and "
+  "/proc/1/environ, and only the file size limit stopped its write. Every "
+  "resource control worked correctly, yet the binary reached everything "
+  "of value on the host; confining its identity reversed that entirely "
+  "(Q9 in Section 2.4, Q11 in Section 3.5, and Table 7).")
 
 table_caption("The same probe binary under identical resource policy, with and "
               "without confinement of the child's authority")
@@ -515,7 +503,34 @@ make_table(
      ["7", "`exfil_attempt`", "dropped to `sandboxee`", "all access refused", "Q9"]],
     widths=[0.35, 1.35, 1.5, 2.1, 0.5])
 
-h("3.4 Investigation Questions", 2)
+h("3.4 Analysis and Observation", 2)
+
+rich([("Why parent-child isolation, and why the parent terminates the child. ",
+       dict(bold=True)),
+      ("The supervisor lives outside the child's address space, so nothing the "
+       "child does can reach the machinery constraining it. It fixes the limits "
+       "and identity before execve, and because the child is placed in its own "
+       "process group one signal removes the whole subtree: terminating the fork "
+       "bomber took all twelve descendants with it (Figure 29).",
+       dict())], align='justify', space_after=8)
+
+rich([("Why race-free shared state. ", dict(bold=True)),
+      ("Four threads publish and consume the same counters, so a single lost "
+       "update means a policy breach that is detected and then silently "
+       "discarded. Atomics make each read-modify-write indivisible, and a "
+       "compare-and-exchange elects one escalating thread. The non-atomic "
+       "counter lost 444,247 of 800,000 increments (Figure 37).",
+       dict())], align='justify', space_after=8)
+
+rich([("Why forced termination. ", dict(bold=True)),
+      ("A request can be refused, so it cannot be the guarantee. The "
+       "sig_ignorer binary catches SIGTERM, announces that it is ignoring it, "
+       "and keeps running on 0.000 seconds of processor time, which no CPU "
+       "budget would ever catch. Only SIGKILL, delivered by the kernel without "
+       "consulting the process, ends it (Figure 35).",
+       dict())], align='justify', space_after=10)
+
+h("3.5 Investigation Questions", 2)
 
 task2_questions()
 

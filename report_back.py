@@ -20,7 +20,7 @@ p("The second is a genuine tension inside Task 1. The validator would "
   "before the drop, proving identity by construction.")
 
 p("The third is measurement granularity. Sampling every 50 milliseconds "
-  "leaves short bursts invisible, seen as the CPU overshoot against Q10 in Section 3.4, and "
+  "leaves short bursts invisible, seen as the CPU overshoot against Q10 in Section 3.5, and "
   "a shorter interval raises overhead without removing the gap; the "
   "structural fix is cgroup accounting. Testing also ran under WSL2, "
   "whose kernel differs from a bare-metal one, and the store uses "
@@ -205,15 +205,15 @@ make_table(
      ["`evidence/09_t1_proc_evidence.txt`", "/proc verification", "Q8, Section 2.4"],
      ["`evidence/10_t1_disasm.txt`", "memset versus explicit_bzero", "Q11, Q12"],
      ["`evidence/11_task2_build.txt`", "Task 2 clean build", "Figure 27"],
-     ["`evidence/12_t2_benign.txt`", "Benign control case", "Q1, Section 3.4"],
-     ["`evidence/13_t2_cpu_hog.txt`", "CPU budget enforced", "Q4, Section 3.4"],
-     ["`evidence/14_t2_sig_ignorer.txt`", "SIGKILL escalation", "Q6, Section 3.4"],
+     ["`evidence/12_t2_benign.txt`", "Benign control case", "Q1, Section 3.5"],
+     ["`evidence/13_t2_cpu_hog.txt`", "CPU budget enforced", "Q4, Section 3.5"],
+     ["`evidence/14_t2_sig_ignorer.txt`", "SIGKILL escalation", "Q6, Section 3.5"],
      ["`evidence/15_t2_mem_hog.txt`", "Memory ceiling", "Figure 28"],
      ["`evidence/16_t2_fork_bomber.txt`", "Process group termination", "Figure 29"],
      ["`evidence/17_t2_exfil_root.txt`", "Probe without confinement", "Q9, Q11"],
      ["`evidence/18_t2_exfil_dropped.txt`", "Probe with confinement", "Q9, Q11"],
      ["`evidence/19_t2_race.txt`", "volatile versus atomic", "Q8, Q9"],
-     ["`evidence/20_t2_threads.txt`", "Supervisor thread inventory", "Q7, Section 3.4"],
+     ["`evidence/20_t2_threads.txt`", "Supervisor thread inventory", "Q7, Section 3.5"],
      ["`logs/t2_*.log`", "Termination logs, one per scenario", "Section 3.3"]],
     widths=[2.3, 2.4, 1.5])
 
