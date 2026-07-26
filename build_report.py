@@ -34,7 +34,7 @@ H1 = Pt(16)
 H2 = Pt(14)
 H3 = Pt(12)
 
-GITHUB = "https://github.com/johnsharma123/os_cw1"
+GITHUB = "https://github.com/johnsharma123/ST5039CMD-CW1"
 
 doc = Document()
 
